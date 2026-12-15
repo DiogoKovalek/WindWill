@@ -29,6 +29,7 @@ public class WindTurbine : MonoBehaviour {
     public event Action<float> energyGenerated = delegate {};
     public event Action<float, int> UpdatedTextPercentGerador = delegate {};
     public event Action<COLOR_ICON, int> UpdatedImageColorTurbine = delegate {};
+    public event Action OpenedMiniGameTablet = delegate {};
     #endregion
     void Awake() {
         possitionDoor = (Vector3) doorPosition?.transform?.position;

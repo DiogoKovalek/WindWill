@@ -12,6 +12,7 @@ public class EventManager : MonoBehaviour {
     [SerializeField] private PlayerControler playerControler;
     [SerializeField] private Batery batery;
     [SerializeField] private GameObject objWindTurbine;
+    [SerializeField] private ControlerMiniGamePanel controlerMiniGamePanel;
     private WindTurbine[] listWindTurbine;
     void Awake() {
         getLists();
@@ -47,6 +48,7 @@ public class EventManager : MonoBehaviour {
             windTurbine.energyGenerated += batery.OnReciveEnergy;
             windTurbine.UpdatedTextPercentGerador += uiControler.OnUpdatedTextPercentGerador;
             windTurbine.UpdatedImageColorTurbine += uiControler.OnUpdatedColorImageTurbine;
+            windTurbine.OpenedMiniGameTablet += controlerMiniGamePanel.OnOpenMiniGameTablet;
         }
 
         //EnergyExpenditureControler
