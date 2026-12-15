@@ -42,7 +42,7 @@ public class ControlerMiniGamePanel : MonoBehaviour
     private IEnumerator moveTabletAtPoint(Vector2 position) {
         Vector2 initialPosition = Tablet.anchoredPosition;
         for(float t = 0; t < timeToMoveTablet; t += Time.deltaTime) {
-            Tablet.anchoredPosition = Vector2.Lerp(initialPosition, position, t);
+            Tablet.anchoredPosition = Vector2.Lerp(initialPosition, position, t/timeToMoveTablet);
             yield return null;
         }
         Tablet.anchoredPosition = position;
