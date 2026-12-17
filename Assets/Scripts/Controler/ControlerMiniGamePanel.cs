@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -26,8 +27,8 @@ public class ControlerMiniGamePanel : MonoBehaviour
     /// </summary>
     private void startMiniGame(){
         //Garantir que esteja escondido no inicio
-        Tablet.anchoredPosition = hidePositionTablet.anchoredPosition; 
         Tablet.gameObject.SetActive(true);
+        Tablet.anchoredPosition = hidePositionTablet.anchoredPosition; 
         moveCoroutine ??= StartCoroutine(moveTabletAtPoint(screenPositionTablet.anchoredPosition));
     }
     /// <summary>
@@ -35,11 +36,12 @@ public class ControlerMiniGamePanel : MonoBehaviour
     /// </summary>
     private void endMiniGame() {
         //Garantir que esteja amostra no inicio
+        Tablet.gameObject.SetActive(true);
         Tablet.anchoredPosition = screenPositionTablet.anchoredPosition;
-        moveCoroutine ??= StartCoroutine(moveTabletAtPoint(hidePositionTablet.anchoredPosition));
+        moveCoroutine ??= StartCoroutine(moveTabletAtPoint(hidePositionTablet.anchoredPosition, () => Tablet.gameObject.SetActive(false)));
     }
 
-    private IEnumerator moveTabletAtPoint(Vector2 position) {
+    private IEnumerator moveTabletAtPoint(Vector2 position, Action executeUponComplete = null) {
         Vector2 initialPosition = Tablet.anchoredPosition;
         for(float t = 0; t < timeToMoveTablet; t += Time.deltaTime) {
             Tablet.anchoredPosition = Vector2.Lerp(initialPosition, position, t/timeToMoveTablet);
@@ -47,6 +49,7 @@ public class ControlerMiniGamePanel : MonoBehaviour
         }
         Tablet.anchoredPosition = position;
         moveCoroutine = null;
+        executeUponComplete?.Invoke();
     }
 
     void Update() {
