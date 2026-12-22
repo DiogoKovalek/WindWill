@@ -69,6 +69,3 @@ public class ControlerMiniGamePanel : MonoBehaviour
     #endregion
 }
 
-public enum MINI_GAME {
-    ENERGY_LINES
-}
