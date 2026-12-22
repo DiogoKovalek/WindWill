@@ -11,7 +11,7 @@ public abstract class BehaviorMiniGame : MonoBehaviour
     // Se prescisar de alteração é mais seguro criar um novo método
 
     public MINI_GAME miniGame;
-    private bool isSetado = true;
+    private bool isSetado = false;
 
 
 
@@ -45,9 +45,16 @@ public abstract class BehaviorMiniGame : MonoBehaviour
     /// Serve para setar o jogo ao estado básico, insira os valores que devem ser resetados para os MiniGames iniciarem
     /// do inicio
     /// </summary>
-    protected virtual void resetAtriutes() {
+    private void resetAtriutes() {
         isSetado = true;
+        OnResetAtributes();
     }
+
+    /// <summary>
+    /// Metodo abstrato que implementa na classe, serve para poder resetar os atributos, use ele parecido como um start
+    /// </summary>
+    protected abstract void OnResetAtributes();
+
     #endregion
 }
 

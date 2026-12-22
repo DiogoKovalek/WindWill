@@ -12,42 +12,84 @@ public class ControlerMiniGamePanel : MonoBehaviour
     [Header("Time")]
     [SerializeField] private float timeToMoveTablet;
     [Header("Tablet")]
-    [SerializeField] private RectTransform Tablet;
-    
+    [SerializeField] private RectTransform tablet;
+    [Header("Dicionário de MiniGames")]
+    [SerializeField] private GameObject objDictMiniGames;
+    private Dictionary<MINI_GAME, BehaviorMiniGame> dictMiniGames = new Dictionary<MINI_GAME, BehaviorMiniGame>();
+
 
     private Coroutine moveCoroutine = null;
+    private bool isMiniGameRuning = false;
+    private BehaviorMiniGame miniGameRunning;
+
+    void Awake() {
+        // Popular dicionário
+        foreach(Transform filho in objDictMiniGames.transform) {
+            //Pega o BehaviourMiniGame do Objeto filho
+            BehaviorMiniGame bhMG;
+            try {
+                bhMG = filho.GetComponent<BehaviorMiniGame>();
+            }
+            catch {
+                Debug.LogWarning("Um painel dentro de Minigames não tem o BehaviourMiniGame : nome -> " + filho.name);
+                continue; // Evita travar
+            }
+            // Insere em um dicionário
+            try {
+                dictMiniGames.Add(bhMG.miniGame, bhMG);
+                bhMG.gameObject.SetActive(false);
+            }
+            catch {
+                Debug.LogWarning("Existem chaves repetidas, conflito com a inserção :" + bhMG.gameObject.name + " E o objeto dentro do dicionário :" + dictMiniGames[bhMG.miniGame].gameObject.name);
+            }
+            
+        }
+    }
 
     void Start() {
-        Tablet.anchoredPosition = hidePositionTablet.anchoredPosition;
-        Tablet.gameObject.SetActive(false);
+        tablet.anchoredPosition = hidePositionTablet.anchoredPosition;
+        tablet.gameObject.SetActive(false);
     }
 
     /// <summary>
     /// Inicia a tela de Mini Game
     /// </summary>
-    private void startMiniGame(){
+    private void startMiniGame(MINI_GAME miniGame){
+        //Verifica se já existe Mini Game rodando
+        if(isMiniGameRuning) return; 
+        isMiniGameRuning = true;
+        //Verifica se existe o Mini Game
+        if(dictMiniGames[miniGame] == null) return;
+        miniGameRunning = dictMiniGames[miniGame];
         //Garantir que esteja escondido no inicio
-        Tablet.gameObject.SetActive(true);
-        Tablet.anchoredPosition = hidePositionTablet.anchoredPosition; 
-        moveCoroutine ??= StartCoroutine(moveTabletAtPoint(screenPositionTablet.anchoredPosition));
+        tablet.gameObject.SetActive(true);
+        tablet.anchoredPosition = hidePositionTablet.anchoredPosition; 
+        moveCoroutine ??= StartCoroutine(moveTabletAtPoint(screenPositionTablet.anchoredPosition, () => miniGameRunning.StartMiniGame()));
     }
     /// <summary>
     /// Finaliza a tela de Mini Game
     /// </summary>
-    private void endMiniGame() {
+    private void endMiniGame(bool isComplete) {
+        //Verifica se existe Mini Game rodando
+        if(!isMiniGameRuning) return; 
         //Garantir que esteja amostra no inicio
-        Tablet.gameObject.SetActive(true);
-        Tablet.anchoredPosition = screenPositionTablet.anchoredPosition;
-        moveCoroutine ??= StartCoroutine(moveTabletAtPoint(hidePositionTablet.anchoredPosition, () => Tablet.gameObject.SetActive(false)));
+        tablet.gameObject.SetActive(true);
+        tablet.anchoredPosition = screenPositionTablet.anchoredPosition;
+        moveCoroutine ??= StartCoroutine(moveTabletAtPoint(hidePositionTablet.anchoredPosition, 
+        () => {
+            tablet.gameObject.SetActive(false); 
+            isMiniGameRuning = false;
+            }
+        ));
     }
 
     private IEnumerator moveTabletAtPoint(Vector2 position, Action executeUponComplete = null) {
-        Vector2 initialPosition = Tablet.anchoredPosition;
+        Vector2 initialPosition = tablet.anchoredPosition;
         for(float t = 0; t < timeToMoveTablet; t += Time.deltaTime) {
-            Tablet.anchoredPosition = Vector2.Lerp(initialPosition, position, t/timeToMoveTablet);
+            tablet.anchoredPosition = Vector2.Lerp(initialPosition, position, t/timeToMoveTablet);
             yield return null;
         }
-        Tablet.anchoredPosition = position;
+        tablet.anchoredPosition = position;
         moveCoroutine = null;
         executeUponComplete?.Invoke();
     }
@@ -55,16 +97,21 @@ public class ControlerMiniGamePanel : MonoBehaviour
     void Update() {
         //Para testes
         if (Input.GetKeyDown(KeyCode.E)) {
-            startMiniGame();
+            startMiniGame(MINI_GAME.TESTE);
         }
         if (Input.GetKeyDown(KeyCode.R)) {
-            endMiniGame();
+            Debug.Log("Finalizou");
+            endMiniGame(false);
+        }
+        if (Input.GetKeyDown(KeyCode.T)) {
+            Debug.Log("Quebrou");
+            endMiniGame(true);
         }
     }
 
     #region EVENTS 
     public void OnOpenMiniGameTablet() {
-        startMiniGame();
+        startMiniGame(MINI_GAME.TESTE);
     }
     #endregion
 }
